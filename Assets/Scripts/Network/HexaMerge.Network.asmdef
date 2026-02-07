@@ -1,0 +1,16 @@
+{
+    "name": "HexaMerge.Network",
+    "rootNamespace": "HexaMerge.Network",
+    "references": [
+        "HexaMerge.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

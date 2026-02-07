@@ -1,0 +1,35 @@
+{
+  "name": "hexa-merge-clone-e2e",
+  "version": "1.0.0",
+  "description": "E2E tests for Hexa Merge Clone using Playwright",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "test:ui": "playwright test --ui",
+    "test:core": "playwright test tests/core.spec.ts",
+    "test:blocks": "playwright test tests/blocks.spec.ts",
+    "test:merge": "playwright test tests/merge.spec.ts",
+    "test:animation": "playwright test tests/animation.spec.ts",
+    "test:sound": "playwright test tests/sound.spec.ts",
+    "test:ui-tests": "playwright test tests/ui.spec.ts",
+    "test:network": "playwright test tests/network.spec.ts",
+    "test:monetization": "playwright test tests/monetization.spec.ts",
+    "test:progression": "playwright test tests/progression.spec.ts",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.42.0",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  },
+  "keywords": [
+    "playwright",
+    "e2e",
+    "testing",
+    "unity",
+    "webgl"
+  ],
+  "author": "",
+  "license": "MIT"
+}

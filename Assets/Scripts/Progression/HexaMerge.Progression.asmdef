@@ -1,0 +1,19 @@
+{
+    "name": "HexaMerge.Progression",
+    "rootNamespace": "HexaMerge.Progression",
+    "references": [
+        "HexaMerge.Core",
+        "HexaMerge.Blocks",
+        "HexaMerge.Merge",
+        "HexaMerge.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,17 @@
+{
+    "name": "HexaMerge.Merge",
+    "rootNamespace": "HexaMerge.Merge",
+    "references": [
+        "HexaMerge.Core",
+        "HexaMerge.Blocks"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

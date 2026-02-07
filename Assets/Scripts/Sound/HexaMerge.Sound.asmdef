@@ -1,0 +1,17 @@
+{
+    "name": "HexaMerge.Sound",
+    "rootNamespace": "HexaMerge.Sound",
+    "references": [
+        "HexaMerge.Core",
+        "HexaMerge.Blocks"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
