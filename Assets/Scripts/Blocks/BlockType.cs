@@ -27,7 +27,16 @@ namespace HexaMerge.Blocks
         Water = 6,
 
         /// <summary>불 - 타오름, 불꽃 효과</summary>
-        Fire = 7
+        Fire = 7,
+
+        /// <summary>x2 멀티플라이어 - 병합 시 점수 2배</summary>
+        Multiplier2x = 8,
+
+        /// <summary>x4 멀티플라이어 - 병합 시 점수 4배</summary>
+        Multiplier4x = 9,
+
+        /// <summary>x8 멀티플라이어 - 병합 시 점수 8배</summary>
+        Multiplier8x = 10
     }
 
     /// <summary>
@@ -50,16 +59,43 @@ namespace HexaMerge.Blocks
                 BlockType.Earth => "흙",
                 BlockType.Water => "물",
                 BlockType.Fire => "불",
+                BlockType.Multiplier2x => "x2",
+                BlockType.Multiplier4x => "x4",
+                BlockType.Multiplier8x => "x8",
                 _ => "알 수 없음"
             };
         }
 
         /// <summary>
-        /// 블록 타입의 총 개수를 반환합니다.
+        /// 일반 블록 타입의 총 개수를 반환합니다. (멀티플라이어 제외)
         /// </summary>
         public static int GetBlockTypeCount()
         {
             return 8;
+        }
+
+        /// <summary>
+        /// 멀티플라이어 블록인지 확인합니다.
+        /// </summary>
+        public static bool IsMultiplier(this BlockType type)
+        {
+            return type == BlockType.Multiplier2x ||
+                   type == BlockType.Multiplier4x ||
+                   type == BlockType.Multiplier8x;
+        }
+
+        /// <summary>
+        /// 멀티플라이어 배수 값을 반환합니다. 일반 블록은 1.
+        /// </summary>
+        public static int GetMultiplierValue(this BlockType type)
+        {
+            switch (type)
+            {
+                case BlockType.Multiplier2x: return 2;
+                case BlockType.Multiplier4x: return 4;
+                case BlockType.Multiplier8x: return 8;
+                default: return 1;
+            }
         }
     }
 }

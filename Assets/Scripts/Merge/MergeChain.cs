@@ -74,14 +74,14 @@ namespace HexaMerge.Merge
         /// <param name="sourcePos">소스 위치</param>
         /// <param name="grid">그리드 (위치 → 블록 매핑)</param>
         /// <returns>병합 가능한 대상 목록</returns>
-        public List<MergeTarget> FindMergeableTargets(Block sourceBlock, Vector2Int sourcePos, Dictionary<Vector2Int, Block> grid)
+        public List<MergeTarget> FindMergeableTargets(Block sourceBlock, Vector2Int sourcePos, Dictionary<Vector2Int, Block> grid, int mergeRange = 1)
         {
             var targets = new List<MergeTarget>();
 
             if (sourceBlock == null) return targets;
 
-            // 인접 4방향 검사
-            foreach (var offset in MergeValidator.GetAdjacentOffsets())
+            // 범위 내 방향 검사
+            foreach (var offset in MergeValidator.GetOffsetsInRange(mergeRange))
             {
                 Vector2Int targetPos = sourcePos + offset;
 
@@ -103,7 +103,7 @@ namespace HexaMerge.Merge
         /// <summary>
         /// 그리드 전체에서 병합 가능한 블록 쌍을 모두 찾습니다.
         /// </summary>
-        public List<MergePair> FindAllMergeablePairs(Dictionary<Vector2Int, Block> grid)
+        public List<MergePair> FindAllMergeablePairs(Dictionary<Vector2Int, Block> grid, int mergeRange = 1)
         {
             var pairs = new List<MergePair>();
             var checkedPairs = new HashSet<string>();
@@ -115,7 +115,7 @@ namespace HexaMerge.Merge
 
                 if (block == null || block.IsMarkedForDestroy) continue;
 
-                var targets = FindMergeableTargets(block, pos, grid);
+                var targets = FindMergeableTargets(block, pos, grid, mergeRange);
 
                 foreach (var target in targets)
                 {

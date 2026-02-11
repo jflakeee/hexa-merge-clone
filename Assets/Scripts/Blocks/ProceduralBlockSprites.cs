@@ -287,6 +287,19 @@ namespace HexaMerge.Blocks
                     Color fireColor = Color.Lerp(Color.red, Color.yellow, flame);
                     result = Color.Lerp(baseColor, fireColor, flame * 0.4f + fireGlow * 0.3f);
                     break;
+
+                case BlockType.Multiplier2x:
+                case BlockType.Multiplier4x:
+                case BlockType.Multiplier8x:
+                    // 별 모양 패턴 + 반짝임
+                    float starAngle = Mathf.Atan2(dy, dx);
+                    float starDist = Mathf.Sqrt(dx * dx + dy * dy);
+                    float starPattern = Mathf.Abs(Mathf.Sin(starAngle * 4f)) * 0.5f + 0.5f;
+                    float starGlow = Mathf.Max(0, 1f - starDist / (_hexagonRadius * 0.8f));
+                    float shimmer = Mathf.Sin(starAngle * 6f + starDist * 0.2f) * 0.3f + 0.7f;
+                    result = Color.Lerp(baseColor, highlightColor, starPattern * 0.4f + starGlow * 0.5f);
+                    result = Color.Lerp(result, Color.white, shimmer * starGlow * 0.3f);
+                    break;
             }
 
             // 상단 하이라이트 (모든 블록 공통)
@@ -380,6 +393,9 @@ namespace HexaMerge.Blocks
                 case BlockType.Earth: return new Color(0.45f, 0.32f, 0.22f);
                 case BlockType.Water: return new Color(0.25f, 0.55f, 0.95f);
                 case BlockType.Fire: return new Color(0.95f, 0.45f, 0.15f);
+                case BlockType.Multiplier2x: return new Color(0.2f, 0.85f, 0.4f);
+                case BlockType.Multiplier4x: return new Color(0.85f, 0.65f, 0.1f);
+                case BlockType.Multiplier8x: return new Color(0.95f, 0.2f, 0.3f);
                 default: return Color.white;
             }
         }
@@ -402,6 +418,9 @@ namespace HexaMerge.Blocks
                 case BlockType.Earth: return new Color(0.6f, 0.45f, 0.35f);
                 case BlockType.Water: return new Color(0.6f, 0.85f, 1f);
                 case BlockType.Fire: return new Color(1f, 0.9f, 0.4f);
+                case BlockType.Multiplier2x: return new Color(0.6f, 1f, 0.7f);
+                case BlockType.Multiplier4x: return new Color(1f, 0.9f, 0.5f);
+                case BlockType.Multiplier8x: return new Color(1f, 0.6f, 0.7f);
                 default: return Color.white;
             }
         }

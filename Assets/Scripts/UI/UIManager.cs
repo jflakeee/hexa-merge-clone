@@ -67,6 +67,11 @@ namespace HexaMerge.UI
         /// <summary>현재 활성화된 화면</summary>
         public UIScreen CurrentScreen { get; private set; }
 
+        private System.Action _rankingAction;
+        private System.Action _watchAdAction;
+        private System.Action _shopAction;
+        private System.Action<string> _purchaseAction;
+
         #endregion
 
         #region 이벤트
@@ -115,6 +120,9 @@ namespace HexaMerge.UI
             // 모든 화면 숨기기
             HideAllScreens();
             CurrentScreen = UIScreen.None;
+
+            // 초기 상태에 맞는 UI 표시
+            ShowMainMenu();
         }
 
         #endregion
@@ -182,6 +190,78 @@ namespace HexaMerge.UI
                 _levelUpUI.ShowItems(items);
                 _levelUpUI.Show();
             }
+        }
+
+        /// <summary>
+        /// 랭킹 화면 표시 (외부에서 설정한 액션 호출)
+        /// </summary>
+        public void ShowRanking()
+        {
+            _rankingAction?.Invoke();
+        }
+
+        /// <summary>
+        /// 랭킹 표시 액션 설정 (Assembly-CSharp에서 RankingUI 연결용)
+        /// </summary>
+        public void SetRankingAction(System.Action action)
+        {
+            _rankingAction = action;
+        }
+
+        /// <summary>
+        /// 광고 시청 (외부에서 설정한 액션 호출)
+        /// </summary>
+        public void WatchAd()
+        {
+            _watchAdAction?.Invoke();
+        }
+
+        /// <summary>
+        /// 광고 시청 액션 설정 (Assembly-CSharp에서 AdManager 연결용)
+        /// </summary>
+        public void SetWatchAdAction(System.Action action)
+        {
+            _watchAdAction = action;
+        }
+
+        /// <summary>
+        /// 상점 화면 표시
+        /// </summary>
+        public void ShowShop()
+        {
+            _shopAction?.Invoke();
+        }
+
+        /// <summary>
+        /// 상점 화면 숨기기
+        /// </summary>
+        public void HideShop()
+        {
+            // ShopUI가 직접 Hide() 호출
+        }
+
+        /// <summary>
+        /// 상점 표시 액션 설정 (Assembly-CSharp에서 ShopUI 연결용)
+        /// </summary>
+        public void SetShopAction(System.Action action)
+        {
+            _shopAction = action;
+        }
+
+        /// <summary>
+        /// 상품 구매 (외부에서 설정한 액션 호출)
+        /// </summary>
+        public void PurchaseProduct(string productId)
+        {
+            _purchaseAction?.Invoke(productId);
+        }
+
+        /// <summary>
+        /// 구매 액션 설정 (Assembly-CSharp에서 IAPManager 연결용)
+        /// </summary>
+        public void SetPurchaseAction(System.Action<string> action)
+        {
+            _purchaseAction = action;
         }
 
         /// <summary>
@@ -304,7 +384,7 @@ namespace HexaMerge.UI
                     ShowPauseMenu();
                     break;
                 case GameState.GameOver:
-                    int score = GameManager.Instance?.CurrentScore ?? 0;
+                    int score = GameManager.Instance?.Score ?? 0;
                     int highScore = GameManager.Instance?.HighScore ?? 0;
                     ShowGameOver(score, highScore);
                     break;
@@ -314,7 +394,7 @@ namespace HexaMerge.UI
             }
         }
 
-        private void OnScoreChanged(int score, int bonus)
+        private void OnScoreChanged(int score)
         {
             UpdateScore(score);
         }
@@ -344,6 +424,7 @@ namespace HexaMerge.UI
         Settings,
         Pause,
         GameOver,
-        LevelUp
+        LevelUp,
+        Shop
     }
 }

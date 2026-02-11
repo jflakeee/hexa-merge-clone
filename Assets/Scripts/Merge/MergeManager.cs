@@ -71,6 +71,12 @@ namespace HexaMerge.Merge
         [SerializeField] private float _mergeDelay = 0.1f;
         [SerializeField] private bool _autoValidateAfterMerge = true;
 
+        /// <summary>병합 범위 (기본 1, 아이템 효과로 증가)</summary>
+        public int MergeRange { get; set; } = 1;
+
+        /// <summary>자석 강도 (0이면 비활성)</summary>
+        public float MagnetStrength { get; set; } = 0f;
+
         #endregion
 
         #region Unity 생명주기
@@ -151,11 +157,11 @@ namespace HexaMerge.Merge
         }
 
         /// <summary>
-        /// 두 위치가 인접한지 확인합니다.
+        /// 두 위치가 인접한지 확인합니다. (MergeRange 적용)
         /// </summary>
         public bool IsAdjacent(Vector2Int a, Vector2Int b)
         {
-            return _validator.IsAdjacent(a, b);
+            return _validator.IsAdjacent(a, b, MergeRange);
         }
 
         /// <summary>
@@ -164,7 +170,7 @@ namespace HexaMerge.Merge
         public List<MergeTarget> FindMergeableBlocks(Block block)
         {
             if (block == null) return new List<MergeTarget>();
-            return _chain.FindMergeableTargets(block, block.GridPosition, _grid);
+            return _chain.FindMergeableTargets(block, block.GridPosition, _grid, MergeRange);
         }
 
         /// <summary>
@@ -172,7 +178,7 @@ namespace HexaMerge.Merge
         /// </summary>
         public List<MergePair> FindAllMergeablePairs()
         {
-            return _chain.FindAllMergeablePairs(_grid);
+            return _chain.FindAllMergeablePairs(_grid, MergeRange);
         }
 
         /// <summary>
@@ -234,6 +240,13 @@ namespace HexaMerge.Merge
             // 아래쪽 병합인지 확인
             bool isBottomMerge = target.GridPosition.y < source.GridPosition.y;
 
+            // 멀티플라이어 배수 계산 (병합 전에 확인)
+            int multiplierBonus = Mathf.Max(source.Type.GetMultiplierValue(), target.Type.GetMultiplierValue());
+
+            // 멀티플라이어 블록이 병합된 경우, 결과 블록의 타입은 일반 블록 타입이어야 함
+            // 소스가 멀티플라이어면 타겟 타입으로, 타겟이 멀티플라이어면 소스 타입 유지
+            bool sourceIsMultiplier = source.Type.IsMultiplier();
+
             // 대상 블록 제거 표시
             target.MarkForDestroy();
             UnregisterBlock(target.GridPosition);
@@ -254,11 +267,11 @@ namespace HexaMerge.Merge
                 isBottomMerge
             );
 
-            // 점수 계산
+            // 점수 계산 (멀티플라이어 배수 적용)
             var settings = GameManager.Instance?.Settings;
             if (settings != null)
             {
-                result.ScoreMultiplier = settings.GetMergeMultiplier(1);
+                result.ScoreMultiplier = settings.GetMergeMultiplier(1) * multiplierBonus;
                 result.Score = settings.baseScore * source.Level * result.ScoreMultiplier;
             }
 
@@ -272,9 +285,70 @@ namespace HexaMerge.Merge
                 GameManager.Instance.AddScore(result.Score, 0);
             }
 
-            Debug.Log($"[MergeManager] Merged blocks at {source.GridPosition}, new level: {source.Level}, combo: {currentCombo}");
+            Debug.Log($"[MergeManager] Merged blocks at {source.GridPosition}, new level: {source.Level}, combo: {currentCombo}, multiplier: x{multiplierBonus}");
+
+            // 자석 효과: 병합 후 주변 같은 타입 블록 끌어오기
+            if (MagnetStrength > 0)
+            {
+                PullNearbyBlocks(source);
+            }
 
             return result;
+        }
+
+        /// <summary>
+        /// 자석 효과: 주변 같은 타입 블록을 인접 칸으로 1칸 이동
+        /// </summary>
+        private void PullNearbyBlocks(Block centerBlock)
+        {
+            if (centerBlock == null) return;
+
+            int pullRange = 2 + Mathf.RoundToInt(MagnetStrength);
+            var centerPos = centerBlock.GridPosition;
+            var blocksToPull = new System.Collections.Generic.List<(Block block, Vector2Int from, Vector2Int to)>();
+
+            // 확장 범위 내 같은 타입 블록 찾기
+            for (int dx = -pullRange; dx <= pullRange; dx++)
+            {
+                for (int dy = -pullRange; dy <= pullRange; dy++)
+                {
+                    if (dx == 0 && dy == 0) continue;
+                    // 같은 행/열만
+                    if (dx != 0 && dy != 0) continue;
+
+                    int dist = Mathf.Abs(dx) + Mathf.Abs(dy);
+                    if (dist <= 1 || dist > pullRange) continue;
+
+                    Vector2Int checkPos = centerPos + new Vector2Int(dx, dy);
+                    if (!_grid.TryGetValue(checkPos, out Block nearbyBlock)) continue;
+                    if (nearbyBlock.IsMarkedForDestroy) continue;
+                    if (nearbyBlock.Type != centerBlock.Type) continue;
+
+                    // 1칸 중앙 방향으로 이동 대상 위치 계산
+                    Vector2Int moveDir = Vector2Int.zero;
+                    if (dx < 0) moveDir = new Vector2Int(1, 0);
+                    else if (dx > 0) moveDir = new Vector2Int(-1, 0);
+                    else if (dy < 0) moveDir = new Vector2Int(0, 1);
+                    else if (dy > 0) moveDir = new Vector2Int(0, -1);
+
+                    Vector2Int targetPos = checkPos + moveDir;
+
+                    // 이동 대상 위치가 비어있어야 함
+                    if (!_grid.ContainsKey(targetPos))
+                    {
+                        blocksToPull.Add((nearbyBlock, checkPos, targetPos));
+                    }
+                }
+            }
+
+            // 블록 이동 실행
+            foreach (var (block, from, to) in blocksToPull)
+            {
+                _grid.Remove(from);
+                _grid[to] = block;
+                block.SetPosition(to, block.transform.position); // 위치 업데이트는 애니메이션에서 처리
+                Debug.Log($"[MergeManager] Magnet pulled {block.Type} from {from} to {to}");
+            }
         }
 
         #endregion
@@ -310,7 +384,7 @@ namespace HexaMerge.Merge
                 }
 
                 // 현재 블록에서 병합 가능한 대상 찾기
-                var targets = _chain.FindMergeableTargets(item.Block, item.Position, _grid);
+                var targets = _chain.FindMergeableTargets(item.Block, item.Position, _grid, MergeRange);
 
                 foreach (var target in targets)
                 {
@@ -462,6 +536,8 @@ namespace HexaMerge.Merge
             _chain.Clear();
             _isProcessingChain = false;
             _chainMergeCount = 0;
+            MergeRange = 1;
+            MagnetStrength = 0f;
         }
 
         #endregion

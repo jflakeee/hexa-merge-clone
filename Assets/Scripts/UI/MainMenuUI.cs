@@ -1,6 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
+
 using HexaMerge.Core;
 
 namespace HexaMerge.UI
@@ -17,11 +17,12 @@ namespace HexaMerge.UI
         [SerializeField] private Button _dailyChallengeButton;
         [SerializeField] private Button _settingsButton;
         [SerializeField] private Button _rankingButton;
+        [SerializeField] private Button _shopButton;
 
         [Header("텍스트")]
-        [SerializeField] private TextMeshProUGUI _titleText;
-        [SerializeField] private TextMeshProUGUI _highScoreText;
-        [SerializeField] private TextMeshProUGUI _dailySeedText;
+        [SerializeField] private Text _titleText;
+        [SerializeField] private Text _highScoreText;
+        [SerializeField] private Text _dailySeedText;
 
         [Header("추가 요소")]
         [SerializeField] private GameObject _dailyChallengePanel;
@@ -46,6 +47,9 @@ namespace HexaMerge.UI
 
             if (_rankingButton != null)
                 _rankingButton.onClick.AddListener(OnRankingClicked);
+
+            if (_shopButton != null)
+                _shopButton.onClick.AddListener(OnShopClicked);
         }
 
         protected override void Cleanup()
@@ -64,6 +68,9 @@ namespace HexaMerge.UI
 
             if (_rankingButton != null)
                 _rankingButton.onClick.RemoveListener(OnRankingClicked);
+
+            if (_shopButton != null)
+                _shopButton.onClick.RemoveListener(OnShopClicked);
         }
 
         #endregion
@@ -138,8 +145,20 @@ namespace HexaMerge.UI
         {
             PlayButtonSound();
 
-            // 랭킹 화면 표시 (Network 모듈 연동 필요)
-            Debug.Log("[MainMenuUI] Ranking button clicked - Network module required");
+            if (UIManager.Instance != null)
+            {
+                UIManager.Instance.ShowRanking();
+            }
+        }
+
+        private void OnShopClicked()
+        {
+            PlayButtonSound();
+
+            if (UIManager.Instance != null)
+            {
+                UIManager.Instance.ShowShop();
+            }
         }
 
         private void PlayButtonSound()
